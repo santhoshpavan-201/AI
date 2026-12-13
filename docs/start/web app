@@ -1,0 +1,33 @@
+!pip -q install google-genai gradio
+
+from getpass import getpass
+from google import genai
+import gradio as gr
+
+API_KEY = getpass("Enter Gemini API key: ")
+client = genai.Client(api_key=API_KEY)
+
+def ai_design(prompt):
+    response = client.models.generate_content(
+        model="gemini-2.5-flash",
+        contents=f"""
+        You are an expert AI graphic and UI designer.
+        Create a detailed design concept for:
+        {prompt}
+        Include colours, layout, typography and design elements.
+        """
+    )
+    return response.text
+
+app = gr.Interface(
+    fn=ai_design,
+    inputs=gr.Textbox(
+        label="Describe your design",
+        placeholder="Create a modern blue and teal logo..."
+    ),
+    outputs=gr.Markdown(label="AI Design Result"),
+    title="AI Design Studio",
+    description="Your AI-powered creative design assistant"
+)
+
+app.launch(share=True)
